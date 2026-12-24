@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order II Rule 2 bar checker</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f8fb;--ink:#172033;--line:#c6ccda;--accent:#2b4c9b}
+@media (prefers-color-scheme:dark){:root{--bg:#141a28;--ink:#e8ebf3;--line:#3a4357;--accent:#9db4f0}}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,serif;max-width:38rem;margin:auto;padding:1.5rem}
+h1{color:var(--accent);line-height:1.2}
+fieldset{border:0;border-top:1px solid var(--line);padding:1rem 0;margin:0}
+legend{float:left;width:100%}
+label{margin-right:1.5rem}
+#result{border-left:4px solid var(--accent);padding:.5rem 1rem}
+</style>
+</head>
+<body>
+<h1>Is the later suit barred under Order II Rule 2 CPC?</h1>
+<p>A study aid for students, not legal advice. Answer all four questions.</p>
+<form id="f"></form>
+<p id="result" aria-live="polite">Your result will appear here.</p>
+<script>
+const questions=[
+ "Are both suits founded on the same cause of action?",
+ "Is the later suit between the same parties (or those claiming under them)?",
+ "Was the relief or claim now sought available when the first suit was filed?",
+ "Did the court give leave to sue for it later?"
+];
+const f=document.getElementById("f"), out=document.getElementById("result");
+questions.forEach((q,i)=>{
+ f.insertAdjacentHTML("beforeend",`<fieldset><legend>${q}</legend>
+ <label><input type="radio" name="q${i}" value="y"> Yes</label>
+ <label><input type="radio" name="q${i}" value="n"> No</label></fieldset>`);
+});
+f.addEventListener("change",()=>{
+ const [same,parties,available,leave]=questions.map((_,i)=>f.elements["q"+i].value);
+ if(!(same&&parties&&available&&leave)) out.textContent="Answer the remaining questions.";
+ else if(same==="n") out.textContent="Likely not barred: the bar needs the same cause of action.";
+ else if(parties==="n") out.textContent="Likely not barred: the bar protects the same defendant from being sued twice.";
+ else if(available==="n") out.textContent="Likely not barred: a claim that had not yet arisen could not be omitted.";
+ else if(leave==="y") out.textContent="An omitted relief is saved by leave under Rule 2(3). Leave does not revive a part of the claim omitted or given up under Rule 2(2).";
+ else out.textContent="Likely barred. Check the pleadings of the first suit: see Gurbux Singh v. Bhooralal (1964).";
+});
+</script>
+</body>
+</html>
